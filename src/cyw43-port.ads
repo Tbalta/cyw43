@@ -13,6 +13,11 @@ package CYW43.Port is
 
    type cyw43_hal_pin_obj_t is (WL_REG_ON, WL_SDIO_1)
       with Size => 8;
+   
+   for cyw43_hal_pin_obj_t use (
+      WL_REG_ON => 23,
+      WL_SDIO_1 => 24
+   );
 
    function cyw43_hal_pin_read
       (pin : cyw43_hal_pin_obj_t)

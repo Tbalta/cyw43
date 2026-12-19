@@ -35,14 +35,14 @@ package body GSPI is
          Pull_Threshold => 32);
       Set_Clock_Frequency (This.Config, 20_000_000);
 
-      This.PIO.Enable;
+      Enable (This.PIO);
       This.Transmit_Offset := This.Offset;
       This.Receive_Offset := This.Offset + GSPI_PIO.Gspi_Transmit_Program_Instructions'Length;
-      This.PIO.Load (GSPI_PIO.Gspi_Transmit_Program_Instructions, This.Transmit_Offset);
-      This.PIO.Load (GSPI_PIO.Gspi_Receive_Program_Instructions, This.Receive_Offset);
+      Load (This.PIO, GSPI_PIO.Gspi_Transmit_Program_Instructions, This.Transmit_Offset);
+      Load (This.PIO, GSPI_PIO.Gspi_Receive_Program_Instructions, This.Receive_Offset);
 
-      This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Pull_Both, This.PIO.GPIO_Function);
-      This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Pull_Both, This.PIO.GPIO_Function);
+      This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Pull_Both, GPIO_Function (This.PIO));
+      This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Pull_Both, GPIO_Function (This.PIO));
    end Initialize;
 
    procedure Write
@@ -70,7 +70,7 @@ package body GSPI is
       This.Transmit (UInt32_Array'(1 => Command));
       This.CS.Set;
 
-      This.Delays.Delay_Milliseconds (15);
+      delay 0.015;
 
       This.CS.Clear;
       This.Receive (Data);
@@ -82,25 +82,26 @@ package body GSPI is
       (This : in out GSPI_Port;
        Data : UInt32_Array)
    is
+      use RP.PIO;
    begin
       if This.State /= Transmitting then
          RP.PIO.Set_Wrap (This.Config,
             Wrap_Target => This.Transmit_Offset + GSPI_PIO.Gspi_Transmit_Wrap_Target,
             Wrap        => This.Transmit_Offset + GSPI_PIO.Gspi_Transmit_Wrap);
-         This.PIO.SM_Initialize (This.SM, This.Transmit_Offset, This.Config);
-         This.PIO.Set_Pin_Direction (This.SM, This.CLK.Pin, RP.PIO.Output);
-         This.PIO.Set_Pin_Direction (This.SM, This.DAT.Pin, RP.PIO.Output);
-         This.PIO.Execute (This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
-         This.PIO.Ack_SM_IRQ (0);
-         This.PIO.Set_Enabled (This.SM, True);
+         SM_Initialize (This.PIO, This.SM, This.Transmit_Offset, This.Config);
+         Set_Pin_Direction (This.PIO, This.SM, This.CLK.Pin, RP.PIO.Output);
+         Set_Pin_Direction (This.PIO, This.SM, This.DAT.Pin, RP.PIO.Output);
+         Execute (This.PIO, This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
+         Ack_SM_IRQ (This.PIO, 0);
+         Set_Enabled (This.PIO, This.SM, True);
       end if;
 
       for D of Data loop
-         This.PIO.Ack_SM_IRQ (0);
-         This.PIO.Put (This.SM, Swap_32 (D));
+         Ack_SM_IRQ (This.PIO, 0);
+         Put (This.PIO, This.SM, Swap_32 (D));
       end loop;
 
-      while not This.PIO.SM_IRQ_Status (0) loop
+      while not SM_IRQ_Status (This.PIO, 0) loop
          null;
       end loop;
    end Transmit;
@@ -110,29 +111,30 @@ package body GSPI is
        Data : out UInt32_Array)
    is
       D : UInt32;
+      use RP.PIO;
    begin
       if This.State /= Receiving then
-         This.PIO.Set_Enabled (This.SM, False);
+         Set_Enabled (This.PIO, This.SM, False);
          RP.PIO.Set_Wrap (This.Config,
             Wrap_Target => This.Receive_Offset + GSPI_PIO.Gspi_Receive_Wrap_Target,
             Wrap        => This.Receive_Offset + GSPI_PIO.Gspi_Receive_Wrap);
-         This.PIO.SM_Initialize (This.SM, This.Receive_Offset, This.Config);
-         This.PIO.Set_Pin_Direction (This.SM, This.CLK.Pin, RP.PIO.Output);
-         This.PIO.Set_Pin_Direction (This.SM, This.DAT.Pin, RP.PIO.Input);
-         This.PIO.Execute (This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
-         This.PIO.Ack_SM_IRQ (0);
-         This.PIO.Set_Enabled (This.SM, True);
+         SM_Initialize (This.PIO, This.SM, This.Receive_Offset, This.Config);
+         Set_Pin_Direction (This.PIO, This.SM, This.CLK.Pin, RP.PIO.Output);
+         Set_Pin_Direction (This.PIO, This.SM, This.DAT.Pin, RP.PIO.Input);
+         Execute (This.PIO, This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
+         Ack_SM_IRQ (This.PIO, 0);
+         Set_Enabled (This.PIO, This.SM, True);
       end if;
 
       for I in Data'Range loop
-         This.PIO.Get (This.SM, D);
+         Get (This.PIO, This.SM, D);
          Data (I) := Swap_32 (D);
-         while not This.PIO.SM_IRQ_Status (0) loop
+         while not SM_IRQ_Status (This.PIO, 0) loop
             null;
          end loop;
 
          if I /= Data'Last then
-            This.PIO.Ack_SM_IRQ (0);
+            Ack_SM_IRQ (This.PIO, 0);
          end if;
       end loop;
    end Receive;

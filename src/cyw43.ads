@@ -5,6 +5,8 @@
 --
 with RP.GPIO;
 with GSPI;
+with Interfaces; use Interfaces;
+
 
 package CYW43 is
 
@@ -15,5 +17,9 @@ package CYW43 is
 
    procedure Initialize
       (This : in out Device);
+   procedure Init;
+   procedure Set_GPIO
+      (GPIO : Interfaces.Unsigned_32;
+       Value : Interfaces.Unsigned_32);
 
 end CYW43;

@@ -5,7 +5,6 @@
 --
 with Ada.Unchecked_Conversion;
 with HAL; use HAL;
-with RP.Timer.Interrupts;
 with RP.GPIO;
 with RP.PIO;
 with RP.DMA;
@@ -13,13 +12,13 @@ with RP.DMA;
 package GSPI is
 
    type GSPI_Port
-      (PIO     : not null access RP.PIO.PIO_Device;
+      (PIO     : RP.PIO.PIO_Device;
        SM      : RP.PIO.PIO_SM;
        Offset  : RP.PIO.PIO_Address;
        CLK     : not null access RP.GPIO.GPIO_Point;
        DAT     : not null access RP.GPIO.GPIO_Point;
        CS      : not null access RP.GPIO.GPIO_Point;
-       Delays  : not null access RP.Timer.Interrupts.Delays;
+       --  Delays  : not null access RP.Timer.Interrupts.Delays;
        Channel : RP.DMA.DMA_Channel_Id)
    is tagged private;
 
@@ -41,13 +40,13 @@ private
    type GSPI_State is (Init, Transmitting, Receiving);
 
    type GSPI_Port
-      (PIO     : not null access RP.PIO.PIO_Device;
+      (PIO     : RP.PIO.PIO_Device;
        SM      : RP.PIO.PIO_SM;
        Offset  : RP.PIO.PIO_Address;
        CLK     : not null access RP.GPIO.GPIO_Point;
        DAT     : not null access RP.GPIO.GPIO_Point;
        CS      : not null access RP.GPIO.GPIO_Point;
-       Delays  : not null access RP.Timer.Interrupts.Delays;
+       --  Delays  : not null access RP.Timer.Interrupts.Delays;
        Channel : RP.DMA.DMA_Channel_Id)
    is tagged record
       Config : RP.PIO.PIO_SM_Config;

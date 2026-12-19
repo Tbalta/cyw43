@@ -1,8 +1,19 @@
 #pragma once
 #include <stdint.h>
+#include <stddef.h>
+#include <string.h>
 
 #define MIN(a, b) ((b)>(a)?(a):(b))
 #define STATIC static
+
+#define CYW43_LWIP 0
+#define CYW43_USE_SPI 1
+// Todo: check
+
+#define CYW43_GPIO 1
+
+
+#define CYW43_NUM_GPIOS 3
 
 #define CYW43_EIO 1
 #define CYW43_EINVAL 2
@@ -15,6 +26,7 @@
 #define CYW43_THREAD_ENTER
 #define CYW43_THREAD_EXIT
 #define CYW43_THREAD_LOCK_CHECK
+#define CYW43_PRINTF
 
 // get the number of elements in a fixed-size array
 #define count_of(a) (sizeof(a)/sizeof((a)[0]))
@@ -22,7 +34,6 @@
 
 #define cyw43_hal_pin_obj_t uint8_t
 
-#define CYW43_PIN_WL_REG_ON 0
 #define CYW43_PIN_WL_SDIO_1 1
 
 #define GPIO_OUT 0
@@ -53,3 +64,7 @@ void cyw43_hal_get_mac(int idx, uint8_t buf[6]);
 void cyw43_hal_generate_laa_mac(int idx, uint8_t buf[6]);
 
 void cyw43_schedule_internal_poll_dispatch(void (*func)(void));
+
+
+#define CYW43_PIN_WL_REG_ON 23
+#define CYW43_PIN_WL_HOST_WAKE 24
