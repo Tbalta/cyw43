@@ -45,7 +45,7 @@ package GSPI is
       procedure Read_Hybrid_B
       (This    : in out GSPI_Port;
       Command : UInt32;
-      Result  : out UInt32);
+      Result  : out UInt32_Array);
 
 private
 

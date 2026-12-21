@@ -7,6 +7,7 @@ with Logger;
 with RP.PIO.Encoding; use RP.PIO.Encoding;
 with GSPI_PIO;
 with HAL;   use HAL;
+with System.Byte_Swapping;
 package body GSPI is
 
    procedure Initialize
@@ -109,7 +110,7 @@ package body GSPI is
 
       for D of Data loop
          Ack_SM_IRQ (This.PIO, 0);
-         Put (This.PIO, This.SM, Swap_32 (D));
+         Put (This.PIO, This.SM, D);
       end loop;
 
       while not SM_IRQ_Status (This.PIO, 0) loop
@@ -191,7 +192,7 @@ package body GSPI is
    procedure Read_Hybrid_B
    (This    : in out GSPI_Port;
     Command : UInt32;
-    Result  : out UInt32)
+    Result  : out UInt32_Array)
    is
       Sink : Natural := 0 with Volatile;
       procedure Spin is
@@ -202,49 +203,27 @@ package body GSPI is
       end Spin;
 
       Word : constant UInt32 := Bswap_32 (Command);
-      Data : UInt32_Array (1 .. 1);
    begin
-      This.CS.Configure (RP.GPIO.Output, RP.GPIO.Pull_Up);
-      This.CS.Set;
-      This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Pull_Up);
-      This.CLK.Clear;
-      This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Floating);
-      This.DAT.Clear;
       This.CS.Clear;
-      delay 0.01;
+      -- This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Floating,
+      --                  RP.PIO.GPIO_Function (This.PIO));
+      This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Pull_Down,
+                       RP.PIO.GPIO_Function (This.PIO));
+      This.Transmit ((1 => Word));
 
-      for I in reverse 0 .. 31 loop                            --  CPU sends the command
-         if (Shift_Right (Word, I) and 1) = 1 then
-            This.DAT.Set;
-         else
-            This.DAT.Clear;
-         end if;
-         Spin;
-         This.CLK.Set;
-         Spin;
-         This.CLK.Clear;
-      end loop;
+      This.CS.Set;
 
-      -- --  hand both pins to the PIO and run only the receive program
-      -- Result := 0;
-      --  Release the line and read 32 bits
-      -- This.DAT.Configure (RP.GPIO.Input, RP.GPIO.Pull_Down);
-      -- for I in 1 .. 32 loop
-      --    Spin;
-      --    --  Sample BEFORE the rising edge (end of the low phase)
-      --    Result := Shift_Left (Result, 1) or (if This.DAT.Get then 1 else 0);
-      --    This.CLK.Set;
-      --    Spin;
-      --    This.CLK.Clear;
-      -- end loop;
+      delay 0.015;
+
+      This.CS.Clear;
+
       This.DAT.Configure (RP.GPIO.Input, RP.GPIO.Pull_Down,
                        RP.PIO.GPIO_Function (This.PIO));
-      This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Floating,
-                       RP.PIO.GPIO_Function (This.PIO));
-      This.Receive (Data);
-
+      This.Receive (Result);
       This.CS.Set;
-      Result := Bswap_32 (Data (1));
+      for D of Result loop
+         D := Bswap_32 (D);
+      end loop;
    end Read_Hybrid_B;
 
    function Swap_32 (X : UInt32) return UInt32
