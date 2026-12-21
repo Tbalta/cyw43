@@ -18,7 +18,7 @@ package GSPI is
        CLK     : not null access RP.GPIO.GPIO_Point;
        DAT     : not null access RP.GPIO.GPIO_Point;
        CS      : not null access RP.GPIO.GPIO_Point;
-       --  Delays  : not null access RP.Timer.Interrupts.Delays;
+       --  Todo: make use of DMA in GSPI driver
        Channel : RP.DMA.DMA_Channel_Id)
    is tagged private;
 
@@ -29,23 +29,11 @@ package GSPI is
       (This    : in out GSPI_Port;
        Command : UInt32;
        Data    : UInt32_Array);
-   procedure Write_Raw (
-      This    : in out GSPI_Port;
-      Data    : UInt32_Array);
-
 
    procedure Read
       (This    : in out GSPI_Port;
        Command : UInt32;
        Data    : out UInt32_Array);
-   -- procedure Read_Raw
-   --    (This    : in out GSPI_Port;
-   --     Data    : out UInt32_Array);
-
-      procedure Read_Hybrid_B
-      (This    : in out GSPI_Port;
-      Command : UInt32;
-      Result  : out UInt32_Array);
 
 private
 
@@ -58,11 +46,13 @@ private
        CLK     : not null access RP.GPIO.GPIO_Point;
        DAT     : not null access RP.GPIO.GPIO_Point;
        CS      : not null access RP.GPIO.GPIO_Point;
-       --  Delays  : not null access RP.Timer.Interrupts.Delays;
+       --  Todo: make use of DMA in GSPI driver
        Channel : RP.DMA.DMA_Channel_Id)
    is tagged record
       Config : RP.PIO.PIO_SM_Config;
       Transmit_Offset, Receive_Offset : RP.PIO.PIO_Address;
+
+      --  Todo: change GSPI_State accordingly
       State : GSPI_State := Init;
    end record;
 
@@ -73,9 +63,4 @@ private
    procedure Receive
       (This : in out GSPI_Port;
        Data : out UInt32_Array);
-
-
-
-   function Swap_32 (X : UInt32) return UInt32;
-
 end GSPI;

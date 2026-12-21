@@ -13,6 +13,7 @@ rp2040_hal = "^2.0.0"
 type = "pre-build"
 command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pio.ads"]
 
+# Todo: check those sections, can they be related to the issue with rp.flash when not included in main exe?
 #[[actions]]
 #type = "pre-build"
 #command = [

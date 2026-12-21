@@ -7,7 +7,7 @@ with Logger;
 with RP.PIO.Encoding; use RP.PIO.Encoding;
 with GSPI_PIO;
 with HAL;   use HAL;
-with System.Byte_Swapping;
+
 package body GSPI is
 
    procedure Initialize
@@ -47,19 +47,6 @@ package body GSPI is
       This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Pull_Both, GPIO_Function (This.PIO));
    end Initialize;
 
-   procedure Write_Raw (
-      This    : in out GSPI_Port;
-      Data    : UInt32_Array
-   )
-   is
-      Status : UInt32_Array (1 .. 1);
-   begin
-      This.CS.Clear;
-      This.Transmit (Data);
-      This.Receive (Status);
-      This.CS.Set;
-   end Write_Raw;
-
    procedure Write
       (This    : in out GSPI_Port;
        Command : UInt32;
@@ -74,21 +61,6 @@ package body GSPI is
       This.CS.Set;
    end Write;
 
-   -- Figure 13. gSPI Signal Timing Without Status for timing
-   procedure Read
-      (This    : in out GSPI_Port;
-      Command : UInt32;
-      Data    : out UInt32_Array)
-   is
-      Status : UInt32_Array (1 .. 1);
-   begin
-      This.CS.Clear;
-      This.Transmit (UInt32_Array'(1 => Command));
-
-      This.Receive (Data);
-      This.Receive (Status);
-      This.CS.Set;
-   end Read;
 
    procedure Transmit
       (This : in out GSPI_Port;
@@ -101,6 +73,9 @@ package body GSPI is
             Wrap_Target => This.Transmit_Offset + GSPI_PIO.Gspi_Transmit_Wrap_Target,
             Wrap        => This.Transmit_Offset + GSPI_PIO.Gspi_Transmit_Wrap);
          SM_Initialize (This.PIO, This.SM, This.Transmit_Offset, This.Config);
+
+         --  Todo: Dat configuration needed ?
+         This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Pull_Down, RP.PIO.GPIO_Function (This.PIO));
          Set_Pin_Direction (This.PIO, This.SM, This.CLK.Pin, RP.PIO.Output);
          Set_Pin_Direction (This.PIO, This.SM, This.DAT.Pin, RP.PIO.Output);
          Execute (This.PIO, This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
@@ -131,11 +106,14 @@ package body GSPI is
             Wrap_Target => This.Receive_Offset + GSPI_PIO.Gspi_Receive_Wrap_Target,
             Wrap        => This.Receive_Offset + GSPI_PIO.Gspi_Receive_Wrap);
          SM_Initialize (This.PIO, This.SM, This.Receive_Offset, This.Config);
+         --  Todo: Dat configuration needed ?
+         This.DAT.Configure (RP.GPIO.Input, RP.GPIO.Pull_Down, RP.PIO.GPIO_Function (This.PIO));
          Set_Pin_Direction (This.PIO, This.SM, This.CLK.Pin, RP.PIO.Output);
          Set_Pin_Direction (This.PIO, This.SM, This.DAT.Pin, RP.PIO.Input);
          Execute (This.PIO, This.SM, Encode (SET'(Destination => Y, Data => UInt5 (31), others => <>)));
          Ack_SM_IRQ (This.PIO, 0);
          Set_Enabled (This.PIO, This.SM, True);
+
       end if;
 
       for I in Data'Range loop
@@ -151,65 +129,16 @@ package body GSPI is
       end loop;
    end Receive;
 
-
-   procedure Duplex_Transmit (
-      This     : in out GSPI_Port;
-      TX_Data  : UInt32_Array;
-      RX_Data : out UInt32_Array)
-   is
-      use RP.PIO;
-   begin
-      -- FIRST POC: TX_Data /= null, and RX_Data /= null
-      Set_Enabled (This.PIO, This.SM, False);
-      -- TODO: Set_Wrap
-      -- TODO: Clears FIFO
-      -- Set DAT (PIN 24) as OUTPUT
-      -- pio restart
-
-      -- Loading of X (number of bit to send)
-         --  Load TX_Data'Lenght - 1 to TX FIFO
-         --  Out TX FIFO to X
-      
-      -- Loading of Y (number of bit to read)
-         --  Load RX_Data'Lenght - 1 to TX FIFO
-         --  Out RX FIFO to Y
-
-      -- LOAD PIO PC to first inst
-
-      -- Clear both DMA
-      -- Setup DMA memory -> TX FIFO
-         -- Copy 
-   end Duplex_Transmit;
-
-   function Swap16 (X : UInt32) return UInt32 is
-      (Shift_Right (X, 16) or Shift_Left (X, 16));
-   function Bswap_32 (X : UInt32) return UInt32 is
-  (Shift_Right (X and 16#FF00_0000#, 24) or
-   Shift_Right (X and 16#00FF_0000#,  8) or
-   Shift_Left  (X and 16#0000_FF00#,  8) or
-   Shift_Left  (X and 16#0000_00FF#, 24));
-
-   procedure Read_Hybrid_B
+   --  Figure 14. gSPI Signal Timing with Status
+   procedure Read
    (This    : in out GSPI_Port;
     Command : UInt32;
-    Result  : out UInt32_Array)
+    Data    : out UInt32_Array)
    is
-      Sink : Natural := 0 with Volatile;
-      procedure Spin is
-      begin
-         for I in 1 .. 100 loop
-            Sink := Sink + 1;
-         end loop;
-      end Spin;
-
-      Word : constant UInt32 := Bswap_32 (Command);
+      Status : UInt32_Array (1 .. 1);
    begin
       This.CS.Clear;
-      -- This.CLK.Configure (RP.GPIO.Output, RP.GPIO.Floating,
-      --                  RP.PIO.GPIO_Function (This.PIO));
-      This.DAT.Configure (RP.GPIO.Output, RP.GPIO.Pull_Down,
-                       RP.PIO.GPIO_Function (This.PIO));
-      This.Transmit ((1 => Word));
+      This.Transmit ((1 => Command));
 
       This.CS.Set;
 
@@ -217,16 +146,10 @@ package body GSPI is
 
       This.CS.Clear;
 
-      This.DAT.Configure (RP.GPIO.Input, RP.GPIO.Pull_Down,
-                       RP.PIO.GPIO_Function (This.PIO));
-      This.Receive (Result);
+      This.Receive (Data);
+
+      --  Todo: Status needed?
+      This.Receive (Status);
       This.CS.Set;
-      for D of Result loop
-         D := Bswap_32 (D);
-      end loop;
-   end Read_Hybrid_B;
-
-   function Swap_32 (X : UInt32) return UInt32
-   is ((Shift_Right (X, 16) or Shift_Left (X, 16)));
-
+   end Read;
 end GSPI;
