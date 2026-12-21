@@ -9,9 +9,9 @@ maintainers-logins = ["JeremyGrosser"]
 [[depends-on]]
 rp2040_hal = "^2.0.0"
 
-#[[actions]]
-#type = "pre-build"
-#command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pio.ads"]
+[[actions]]
+type = "pre-build"
+command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pio.ads"]
 
 #[[actions]]
 #type = "pre-build"

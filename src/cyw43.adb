@@ -62,16 +62,31 @@ package body CYW43 is
       This.REG_ON.Set;
 
       --  4.2.3 Boot-Up Sequence
+
+      Logger.Log ("Boot UP Sequence");
+      declare
+         use GSPI.Registers;
+
+         REG_BUS_CONTROL : constant := 16#0000#;   --  not defined in gspi-registers.ads yet
+         Bus_Ctl         : constant UInt32 := 16#0002_04B3#;
+         Cmd             : constant Command :=
+            (Write, Incremental_Address, 0, REG_BUS_CONTROL, 4);
+      begin
+         --  Still in 16-bit mode: Transmit halfword-swaps both words
+         This.Port.Write (To_UInt32 (Cmd), (1 => Bus_Ctl));
+      end;
       --  Delays.Delay_Milliseconds (50);
       delay 0.05;
       Cmd := (Read, Incremental_Address, 0, REG_TEST_RO, 4);
       loop
          This.Port.Read (To_UInt32 (Cmd), Data);
+         Logger.Log("Data (1)" & Data (1)'Image);
          exit when Data (1) = 16#FEED_BEAD#;
          --  Delays.Delay_Milliseconds (15);
          delay 0.015;
       end loop;
 
+      Logger.Log ("Testing readback");
       loop
          Cmd := (Write, Incremental_Address, 0, REG_TEST_RW, 4);
          Data (1) := 16#CAFE_F00D#;
@@ -94,6 +109,7 @@ package body CYW43 is
       begin
          cyw43_init (cyw43_h.cyw43_state'Access);
       end;
+      Logger.Log ("DRVInited");
    end Initialize;
 
 end CYW43;

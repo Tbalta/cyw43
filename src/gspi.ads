@@ -29,11 +29,23 @@ package GSPI is
       (This    : in out GSPI_Port;
        Command : UInt32;
        Data    : UInt32_Array);
+   procedure Write_Raw (
+      This    : in out GSPI_Port;
+      Data    : UInt32_Array);
+
 
    procedure Read
       (This    : in out GSPI_Port;
        Command : UInt32;
        Data    : out UInt32_Array);
+   -- procedure Read_Raw
+   --    (This    : in out GSPI_Port;
+   --     Data    : out UInt32_Array);
+
+      procedure Read_Hybrid_B
+      (This    : in out GSPI_Port;
+      Command : UInt32;
+      Result  : out UInt32);
 
 private
 
@@ -61,6 +73,8 @@ private
    procedure Receive
       (This : in out GSPI_Port;
        Data : out UInt32_Array);
+
+
 
    function Swap_32 (X : UInt32) return UInt32;
 

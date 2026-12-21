@@ -42,6 +42,7 @@ package body CYW43.Port is
    is
       Point : GPIO_Point := To_GPIO_Point (pin);
    begin
+      Logger.Log ("Clearing pin" & pin'Image);
       Point.Clear;
    end cyw43_hal_pin_low;
 
@@ -50,6 +51,7 @@ package body CYW43.Port is
    is
       Point : GPIO_Point := To_GPIO_Point (pin);
    begin
+      Logger.Log ("Setting pin " & pin'Image);
       Point.Set;
    end cyw43_hal_pin_high;
 
@@ -78,8 +80,9 @@ package body CYW43.Port is
       (idx : int;
        buf : out MAC_Address)
    is
-      Id : constant UInt64 := RP.Flash.Unique_Id;
+      Id : UInt64 := 0;
    begin
+      Id :=  RP.Flash.Unique_Id;
       buf (1 .. 3) := (16#00#, 16#A0#, 16#50#);
       buf (4) := UInt8 (Shift_Right (Id, 16) and 16#FF#);
       buf (5) := UInt8 (Shift_Right (Id, 8) and 16#FF#);

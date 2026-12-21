@@ -12,7 +12,6 @@
 
 #define CYW43_GPIO 1
 
-
 #define CYW43_NUM_GPIOS 3
 
 #define CYW43_EIO 1
@@ -26,7 +25,11 @@
 #define CYW43_THREAD_ENTER
 #define CYW43_THREAD_EXIT
 #define CYW43_THREAD_LOCK_CHECK
-#define CYW43_PRINTF
+
+extern void my_printf(const char *fmt, ...);
+#define CYW43_PRINTF(fmt, ...) my_printf (fmt, ##__VA_ARGS__)
+extern char *ioctl_cmd_name(int val);
+#define CYW43_VDEBUG CYW43_PRINTF
 
 // get the number of elements in a fixed-size array
 #define count_of(a) (sizeof(a)/sizeof((a)[0]))
@@ -39,8 +42,8 @@
 #define GPIO_OUT 0
 #define GPIO_IN 1
 
-#define cyw43_delay_ms // todo
-#define cyw43_delay_us // todo
+extern void cyw43_delay_ms (int);
+extern void cyw43_delay_us (int);
 
 #define CYW43_HAL_MAC_WLAN0 0
 
