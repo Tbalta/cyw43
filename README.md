@@ -14,6 +14,10 @@ The current goal is to provide an Ada wrapper for a cyw43-driver port running on
 * [online pioasm compiler](https://wokwi.com/tools/pioasm)
 * [PIO asm simulator](https://ice458.github.io/tools/pio_sim/index.html)
 
+## CYW43
+* [CYW43439 Datasheet](https://download.kamami.pl/p1180672-Infineon-CYW43439.pdf)
+
+
 # AI Disclaimer
 
 AI has been used for research and investigation but **not** for code generation.

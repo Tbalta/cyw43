@@ -29,3 +29,13 @@ command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pi
 #[[actions]]
 #type = "pre-build"
 #command = ["arm-eabi-ar", "rs", "lib/libcyw43-firmware.a", "obj/cyw43-firmware.o"]
+
+
+[configuration.variables]
+Enable_Logs = {type = "Boolean", default = false}
+
+# 2.1. Pico W pinout
+CYW43_PIN_WL_REG_ON = {type = "Integer", default = 23}
+CYW43_PIN_WL_CLK = {type = "Integer", default = 29}
+CYW43_PIN_WL_DATA = {type = "Integer", default = 24}
+CYW43_PIN_WL_CS = {type = "Integer", default = 25}
