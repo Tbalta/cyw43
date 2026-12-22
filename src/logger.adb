@@ -28,5 +28,5 @@ package body Logger is
       if Printer /= null then
          Printer (To_Ada (C_Array, Trim_Nul => False));
       end if;
-   end Log;
+   end Print_Char_Array;
 end Logger;

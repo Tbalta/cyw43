@@ -7,7 +7,7 @@ is
    pragma Elaborate_Body;
 
    type Print_Function is access procedure (Message : String);
-   procedure Set_Printer (L : not null Print_Function);
+   procedure Set_Printer (PF : not null Print_Function);
 
 
    procedure Log (Message : String);
