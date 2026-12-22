@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include "cyw43_config.h"
 
 #define MIN(a,b) \
    ({ __typeof__ (a) _a = (a); \
@@ -17,12 +18,8 @@
 // 1. About Raspberry Pi Pico W
 #define CYW43_USE_SPI 1
 
-// 2.1. Pico W pinout
-// Current source https://rp2040.implrust.com/pico-w/cyw43439-pin-to-pico-w.html + pico-sdk
-// Todo: Find where it's written in the datasheet
 // Todo: Explain what WL_HOST_WAKE means
-#define CYW43_PIN_WL_REG_ON 23
-#define CYW43_PIN_WL_HOST_WAKE 24
+#define CYW43_PIN_WL_HOST_WAKE CYW43_PIN_WL_DATA
 
 // 3.8. Wireless interface (3 GPIO pins are used on CYW43)
 #define CYW43_NUM_GPIOS 3
@@ -44,11 +41,14 @@
 #define CYW43_THREAD_EXIT
 #define CYW43_THREAD_LOCK_CHECK
 
-// Used for USB debugging
+extern char *ioctl_cmd_name(int val);
+#if ENABLE_LOGS
 extern void my_printf(const char *fmt, ...);
 #define CYW43_PRINTF(fmt, ...) my_printf (fmt, ##__VA_ARGS__)
-extern char *ioctl_cmd_name(int val);
 #define CYW43_VDEBUG CYW43_PRINTF
+#else
+#define CYW43_PRINTF(fmt, ...)
+#endif
 
 
 // get the number of elements in a fixed-size array
@@ -85,5 +85,5 @@ void cyw43_hal_generate_laa_mac(int idx, uint8_t buf[6]);
 
 void cyw43_schedule_internal_poll_dispatch(void (*func)(void));
 
-extern void cyw43_delay_ms (int);
-extern void cyw43_delay_us (int);
+void cyw43_delay_ms (int);
+void cyw43_delay_us (int);

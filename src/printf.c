@@ -302,19 +302,7 @@ int sprintf(char *buf, const char *fmt, ...)
 	return i;
 }
 
-extern void put_cchar (const char c);
-void my_puts (const char *buf)
-{
-	while (*buf != '\0')
-	{
-		put_cchar (*buf);
-		buf++;
-	}
-
-	put_cchar ('\n');
-	put_cchar (0);
-}
-
+extern void print_char_array (size_t lenght, const char* buf);
 int my_printf(const char *fmt, ...)
 {
 	char printf_buf[1024];
@@ -325,7 +313,7 @@ int my_printf(const char *fmt, ...)
 	printed = vsprintf(printf_buf, fmt, args);
 	va_end(args);
 
-	my_puts (printf_buf);
+	print_char_array (printed, printf_buf);
 
 	return printed;
 }
