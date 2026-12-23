@@ -42,7 +42,6 @@ package body CYW43.Port is
    is
       Point : GPIO_Point := To_GPIO_Point (pin);
    begin
-      Logger.Log ("Clearing pin" & pin'Image);
       Point.Clear;
    end cyw43_hal_pin_low;
 
@@ -51,7 +50,6 @@ package body CYW43.Port is
    is
       Point : GPIO_Point := To_GPIO_Point (pin);
    begin
-      Logger.Log ("Setting pin " & pin'Image);
       Point.Set;
    end cyw43_hal_pin_high;
 

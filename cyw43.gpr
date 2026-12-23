@@ -32,6 +32,7 @@ project Cyw43 is
 
       for Default_Switches ("C") use (
          "-I" & Project'Project_Dir & "third_party/lwip/src/include",
+         "-I" & Project'Project_Dir & "third_party/cyw43-driver/firmware",
          "-I" & Project'Project_Dir & "third_party/lwip/src/include/lwip",
       --   "-Wall",
          "-DNDEBUG", --  disable C assertions
@@ -44,7 +45,13 @@ project Cyw43 is
    end Binder;
 
    package Linker is
-      for Linker_Options use ("-lc", "-lgcc");
+      for Linker_Options use (
+         "-lc",
+         "-lCyw43",
+         "-Wl,--defsym=end=__heap_start",
+         "-Wl,--defsym=__StackLimit=__heap_end",
+         "-lgcc"
+      );
    end Linker;
 
    package Install is

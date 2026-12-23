@@ -9,12 +9,16 @@ with Interfaces; use Interfaces;
 with Cyw43_Config;
 with Rp.PIO;
 with Rp.DMA;
+with System;
 package CYW43 is
 
    procedure Init;
    procedure Set_GPIO
       (GPIO : Interfaces.Unsigned_32;
        Value : Interfaces.Unsigned_32);
+   
+   function cyw43_bluetooth_hci_write (buf : System.Address; len : Unsigned_32) return Unsigned_32;
+   pragma Import (C, cyw43_bluetooth_hci_write, "cyw43_bluetooth_hci_write");
 
 private
    WL_REG_ON : aliased RP.GPIO.GPIO_Point := (Pin => Cyw43_Config.CYW43_PIN_WL_REG_ON);

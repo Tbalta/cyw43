@@ -63,3 +63,17 @@ char *ioctl_cmd_name(int val)
 {
     return "ioctl_cmd_name";
 }
+
+// TODO: implement in ADA
+void panic (const char*)
+{
+    while (1)
+    {
+    }
+    
+}
+
+__attribute__((weak)) void cyw43_bluetooth_hci_process(void)
+{
+
+}

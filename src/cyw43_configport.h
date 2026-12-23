@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "cyw43_config.h"
+#include <assert.h>
 
 #define MIN(a,b) \
    ({ __typeof__ (a) _a = (a); \
@@ -17,6 +18,7 @@
 
 // 1. About Raspberry Pi Pico W
 #define CYW43_USE_SPI 1
+#define CYW43_ENABLE_BLUETOOTH 1
 
 // Todo: Explain what WL_HOST_WAKE means
 #define CYW43_PIN_WL_HOST_WAKE CYW43_PIN_WL_DATA
@@ -50,6 +52,14 @@ extern void my_printf(const char *fmt, ...);
 #define CYW43_PRINTF(fmt, ...)
 #endif
 
+#ifndef cyw43_malloc
+#define cyw43_malloc malloc
+#endif
+#ifndef cyw43_free
+#define cyw43_free free
+#endif
+
+void panic(const char*);
 
 // get the number of elements in a fixed-size array
 #define count_of(a) (sizeof(a)/sizeof((a)[0]))
