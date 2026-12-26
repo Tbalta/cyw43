@@ -18,7 +18,7 @@
 
 // 1. About Raspberry Pi Pico W
 #define CYW43_USE_SPI 1
-#define CYW43_ENABLE_BLUETOOTH 1
+#define CYW43_ENABLE_BLUETOOTH ENABLE_BLUETOOTH
 
 // Todo: Explain what WL_HOST_WAKE means
 #define CYW43_PIN_WL_HOST_WAKE CYW43_PIN_WL_DATA

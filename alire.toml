@@ -33,6 +33,7 @@ command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pi
 
 [configuration.variables]
 Enable_Logs = {type = "Boolean", default = false}
+Enable_Bluetooth = {type = "Boolean", default = false}
 
 # 2.1. Pico W pinout
 CYW43_PIN_WL_REG_ON = {type = "Integer", default = 23}

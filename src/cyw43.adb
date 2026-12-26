@@ -8,11 +8,16 @@ with HAL; use HAL;
 with cyw43_h;
 with Logger;
 with Lock;
+with Cyw43_Config;
 
 package body CYW43 is
 
    procedure cyw43_init (self : access cyw43_h.cyw43_t);
    pragma Import (C, cyw43_init, "cyw43_init");
+
+   function cyw43_bluetooth_hci_init return Interfaces.C.int;
+   pragma Import (C, cyw43_bluetooth_hci_init, "cyw43_bluetooth_hci_init");
+
 
    procedure cyw43_gpio_set
      (self  : access cyw43_h.cyw43_t;
@@ -21,8 +26,14 @@ package body CYW43 is
    pragma Import (C, cyw43_gpio_set, "cyw43_gpio_set");
 
    procedure Init is
+      Status : Interfaces.C.int := 0;
    begin
       cyw43_init (cyw43_h.cyw43_state'Access);
+
+      if Cyw43_Config.Enable_Bluetooth then
+         Status := cyw43_bluetooth_hci_init;
+      end if;
+
    end Init;
 
    procedure Set_GPIO
