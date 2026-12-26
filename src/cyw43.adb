@@ -7,6 +7,7 @@ with GSPI.Registers;
 with HAL; use HAL;
 with cyw43_h;
 with Logger;
+with Lock;
 
 package body CYW43 is
 

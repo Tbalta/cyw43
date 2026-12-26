@@ -38,9 +38,10 @@
 #define CYW43_SDPCM_SEND_COMMON_WAIT
 #define CYW43_DO_IOCTL_WAIT
 
-// Threading not used
-#define CYW43_THREAD_ENTER
-#define CYW43_THREAD_EXIT
+extern void spinlock_lock(void);
+extern void spinlock_unlock(void);
+#define CYW43_THREAD_ENTER spinlock_lock();
+#define CYW43_THREAD_EXIT  spinlock_unlock();
 #define CYW43_THREAD_LOCK_CHECK
 
 extern char *ioctl_cmd_name(int val);
