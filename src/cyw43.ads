@@ -19,7 +19,7 @@ package CYW43 is
      (GPIO : Interfaces.Unsigned_32; Value : Interfaces.Unsigned_32);
 
    function cyw43_bluetooth_hci_write
-     (buf : System.Address; len : Unsigned_32) return Unsigned_32;
+     (buf : System.Address; len : Unsigned_32) return Interfaces.C.int;
    pragma Import (C, cyw43_bluetooth_hci_write, "cyw43_bluetooth_hci_write");
 
    function cyw43_bluetooth_hci_read
