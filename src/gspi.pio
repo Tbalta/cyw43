@@ -3,6 +3,9 @@
 ;
 ;  SPDX-License-Identifier: BSD-3-Clause
 ;
+
+; Need to transmit multiple of 32 bits
+; y should contains 31
 .program gspi_transmit
 .side_set 1
 .wrap_target
@@ -20,8 +23,8 @@ write_x_bits:
 .wrap_target
     mov x, y                side 0
 read_x_bits:
-    in pins, 1              side 0
-    jmp x--, read_x_bits    side 1
+    in pins, 1              side 1
+    jmp x--, read_x_bits    side 0
     nop                     side 0 [15]
     irq wait 0              side 0 ; Every time IRQ 0 is cleared, the SM receives another 32 bits
 .wrap

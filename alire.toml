@@ -9,22 +9,34 @@ maintainers-logins = ["JeremyGrosser"]
 [[depends-on]]
 rp2040_hal = "^2.0.0"
 
+[[actions]]
+type = "pre-build"
+command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pio.ads"]
+
+# Todo: check those sections, can they be related to the issue with rp.flash when not included in main exe?
 #[[actions]]
 #type = "pre-build"
-#command = ["pioasm", "-o", "ada", "-p", "GSPI_PIO", "src/gspi.pio", "src/gspi_pio.ads"]
+#command = [
+#    "arm-eabi-objcopy",
+#    "-I", "binary",
+#    "-O", "elf32-littlearm",
+#    "--rename-section", ".data=.rodata,alloc,load,readonly,data,contents",
+#    "--redefine-sym", "_binary_third_party_cyw43_driver_firmware_43439A0_7_95_49_00_combined_start=fw_43439A0_7_95_49_00_start",
+#    "third_party/cyw43-driver/firmware/43439A0-7.95.49.00.combined",
+#    "obj/cyw43-firmware.o"
+#]
 
-[[actions]]
-type = "pre-build"
-command = [
-    "arm-eabi-objcopy",
-    "-I", "binary",
-    "-O", "elf32-littlearm",
-    "--rename-section", ".data=.rodata,alloc,load,readonly,data,contents",
-    "--redefine-sym", "_binary_third_party_cyw43_driver_firmware_43439A0_7_95_49_00_combined_start=fw_43439A0_7_95_49_00_start",
-    "third_party/cyw43-driver/firmware/43439A0-7.95.49.00.combined",
-    "obj/cyw43-firmware.o"
-]
+#[[actions]]
+#type = "pre-build"
+#command = ["arm-eabi-ar", "rs", "lib/libcyw43-firmware.a", "obj/cyw43-firmware.o"]
 
-[[actions]]
-type = "pre-build"
-command = ["arm-eabi-ar", "rs", "lib/libcyw43-firmware.a", "obj/cyw43-firmware.o"]
+
+[configuration.variables]
+Enable_Logs = {type = "Boolean", default = false}
+Enable_Bluetooth = {type = "Boolean", default = false}
+
+# 2.1. Pico W pinout
+CYW43_PIN_WL_REG_ON = {type = "Integer", default = 23}
+CYW43_PIN_WL_CLK = {type = "Integer", default = 29}
+CYW43_PIN_WL_DATA = {type = "Integer", default = 24}
+CYW43_PIN_WL_CS = {type = "Integer", default = 25}

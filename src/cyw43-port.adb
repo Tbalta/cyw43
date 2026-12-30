@@ -2,7 +2,7 @@ with RP.Timer; use RP.Timer;
 with RP.GPIO; use RP.GPIO;
 with RP.Flash;
 with HAL.GPIO;
-
+with Logger;
 package body CYW43.Port is
 
    function cyw43_hal_ticks_us
@@ -62,6 +62,7 @@ package body CYW43.Port is
       pragma Unreferenced (alt);
       Point : GPIO_Point := To_GPIO_Point (pin);
    begin
+      Logger.Log ("Configuring GPIO pin " & Point.Pin'Image);
       Point.Configure (Mode => (if mode = 0 then RP.GPIO.Output else RP.GPIO.Input));
       case pull is
          when 1 =>
@@ -77,8 +78,9 @@ package body CYW43.Port is
       (idx : int;
        buf : out MAC_Address)
    is
-      Id : constant UInt64 := RP.Flash.Unique_Id;
+      Id : UInt64 := 0;
    begin
+      Id :=  RP.Flash.Unique_Id;
       buf (1 .. 3) := (16#00#, 16#A0#, 16#50#);
       buf (4) := UInt8 (Shift_Right (Id, 16) and 16#FF#);
       buf (5) := UInt8 (Shift_Right (Id, 8) and 16#FF#);

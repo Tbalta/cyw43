@@ -8,7 +8,10 @@ project Cyw43 is
 
    for Source_Dirs use (
        "src/",
-       "config/"
+       "config/",
+       "third_party/cyw43-driver/src/",
+       "third_party/cyw43-driver/"
+       -- "third_party/lwip/src"
    );
 
    for Object_Dir use "obj/" & Cyw43_Config.Build_Profile;
@@ -28,8 +31,10 @@ project Cyw43 is
       );
 
       for Default_Switches ("C") use (
+         "-I" & Project'Project_Dir & "third_party/lwip/src/include",
+         "-I" & Project'Project_Dir & "third_party/cyw43-driver/firmware",
+         "-I" & Project'Project_Dir & "third_party/lwip/src/include/lwip",
       --   "-Wall",
-      --   "-I" & Project'Project_Dir & "third_party/cyw43-driver",
          "-DNDEBUG", --  disable C assertions
          "-g"
       );
@@ -38,6 +43,16 @@ project Cyw43 is
    package Binder is
       for Switches ("Ada") use ("-Es"); --  Symbolic traceback
    end Binder;
+
+   package Linker is
+      for Linker_Options use (
+         "-lc",
+         "-lCyw43",
+         "-Wl,--defsym=end=__heap_start",
+         "-Wl,--defsym=__StackLimit=__heap_end",
+         "-lgcc"
+      );
+   end Linker;
 
    package Install is
       for Artifacts (".") use ("share");
