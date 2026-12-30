@@ -77,7 +77,7 @@ package body GSPI is
             Wrap        => This.Transmit_Offset + GSPI_PIO.Gspi_Transmit_Wrap);
          SM_Initialize (This.PIO, This.SM, This.Transmit_Offset, This.Config);
 
-         --  Todo:â¯Dat configuration needed ?
+         --  Todo: Dat configuration needed ?
          This.DAT.Configure
            (RP.GPIO.Output,
             RP.GPIO.Pull_Down,
